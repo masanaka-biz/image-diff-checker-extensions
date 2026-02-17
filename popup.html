@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Image Diff Checker</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="popup">
+  <div class="app">
+    <header class="header">
+      <h1>Image Diff Checker</h1>
+      <div class="header-actions">
+        <button id="downloadBtn" class="btn btn-icon" title="結果をダウンロード" disabled>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 12L3 7h3V1h4v6h3L8 12z"/>
+            <path d="M1 14h14v1H1z"/>
+          </svg>
+        </button>
+        <button id="clearBtn" class="btn btn-icon" title="Afterをクリア">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M4.5 3L3 4.5 6.5 8 3 11.5 4.5 13 8 9.5 11.5 13 13 11.5 9.5 8 13 4.5 11.5 3 8 6.5z"/>
+          </svg>
+        </button>
+        <button id="expandBtn" class="btn btn-icon" title="フルページで開く">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M2 2h5V0H0v7h2V2zm12 0h-5V0h7v7h-2V2zM2 14h5v2H0V9h2v5zm12 0h-5v2h7V9h-2v5z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="uploadArea" class="upload-area">
+      <div id="dropZoneBefore" class="drop-zone" data-slot="before">
+        <div class="drop-zone-content">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" opacity="0.4">
+            <path d="M4 4h24v24H4V4zm2 2v16l6-8 4 5 4-3 6 6V6H6zm8 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/>
+          </svg>
+          <span class="drop-zone-label">Before</span>
+          <span class="drop-zone-hint">ドロップ / クリック / Ctrl+V</span>
+          <button class="btn btn-capture" data-slot="before">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M6 1L5 3H2a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-3l-1-2H6zm2 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>
+            </svg>
+            タブをキャプチャ
+          </button>
+        </div>
+        <canvas class="preview-canvas"></canvas>
+        <div class="image-info"></div>
+        <button class="btn-download" data-slot="before" title="画像をダウンロード">
+          <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 12L3 7h3V1h4v6h3L8 12z"/>
+            <path d="M1 14h14v1H1z"/>
+          </svg>
+        </button>
+        <button class="btn-remove" data-slot="before" title="画像を削除">
+          <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M4.5 3L3 4.5 6.5 8 3 11.5 4.5 13 8 9.5 11.5 13 13 11.5 9.5 8 13 4.5 11.5 3 8 6.5z"/>
+          </svg>
+        </button>
+      </div>
+      <div id="dropZoneAfter" class="drop-zone" data-slot="after">
+        <div class="drop-zone-content">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" opacity="0.4">
+            <path d="M4 4h24v24H4V4zm2 2v16l6-8 4 5 4-3 6 6V6H6zm8 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/>
+          </svg>
+          <span class="drop-zone-label">After</span>
+          <span class="drop-zone-hint">ドロップ / クリック / Ctrl+V</span>
+          <button class="btn btn-capture" data-slot="after">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M6 1L5 3H2a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-3l-1-2H6zm2 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>
+            </svg>
+            タブをキャプチャ
+          </button>
+        </div>
+        <canvas class="preview-canvas"></canvas>
+        <div class="image-info"></div>
+        <button class="btn-download" data-slot="after" title="画像をダウンロード">
+          <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 12L3 7h3V1h4v6h3L8 12z"/>
+            <path d="M1 14h14v1H1z"/>
+          </svg>
+        </button>
+        <button class="btn-remove" data-slot="after" title="画像を削除">
+          <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M4.5 3L3 4.5 6.5 8 3 11.5 4.5 13 8 9.5 11.5 13 13 11.5 9.5 8 13 4.5 11.5 3 8 6.5z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="sizeWarning" class="warning" hidden>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M8 1L1 15h14L8 1zm0 3l5.2 10H2.8L8 4zm-.5 4v3h1V8h-1zm0 4v1h1v-1h-1z"/>
+      </svg>
+      <span>画像サイズが異なります。小さい方に合わせて比較します。</span>
+    </div>
+
+    <div id="modeTabs" class="mode-tabs" hidden>
+      <button class="tab active" data-mode="diff">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M0 0h7v7H0V0zm1 1v5h5V1H1zm8 0h7v7H9V0zm1 1v5h5V1h-5zM0 9h7v7H0V9zm1 1v5h5v-5H1zm8 0h7v7H9V9zm1 1v5h5v-5h-5z"/>
+        </svg>
+        Pixel Diff
+      </button>
+      <button class="tab" data-mode="slider">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M7 0h2v16H7V0zM5 6L2 8l3 2V6zm6 0v4l3-2-3-2z"/>
+        </svg>
+        Slider
+      </button>
+      <button class="tab" data-mode="overlay">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M2 2h8v8H2V2zm1 1v6h6V3H3zm4 4h8v8H7V7zm1 1v6h6V8H8z" opacity="0.7"/>
+        </svg>
+        Overlay
+      </button>
+    </div>
+
+    <div id="controls" class="controls" hidden>
+      <div id="diffControls" class="control-group">
+        <label>感度: <span id="thresholdValue">30</span></label>
+        <input type="range" id="thresholdSlider" min="0" max="255" value="30">
+        <span id="diffPercent" class="diff-percent"></span>
+      </div>
+      <div id="overlayControls" class="control-group" hidden>
+        <label>不透明度: <span id="opacityValue">50</span>%</label>
+        <input type="range" id="opacitySlider" min="0" max="100" value="50">
+        <div class="blend-modes">
+          <button class="blend-btn active" data-blend="normal">通常</button>
+          <button class="blend-btn" data-blend="difference">差分</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultArea" class="result-area" hidden>
+      <div id="canvasContainer" class="canvas-container">
+        <canvas id="resultCanvas"></canvas>
+        <div id="sliderLine" class="slider-line" hidden>
+          <div class="slider-handle">
+            <svg width="12" height="24" viewBox="0 0 12 24" fill="white">
+              <path d="M4 0L0 4v16l4 4h4l4-4V4L8 0H4zM6 7l-3 3 3 3 3-3-3-3z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="result-toolbar">
+        <div class="offset-controls">
+          <label>X:</label>
+          <button class="btn btn-nudge" data-axis="x" data-dir="-1">-</button>
+          <input type="number" id="offsetX" class="offset-input" value="0">
+          <button class="btn btn-nudge" data-axis="x" data-dir="1">+</button>
+          <label>Y:</label>
+          <button class="btn btn-nudge" data-axis="y" data-dir="-1">-</button>
+          <input type="number" id="offsetY" class="offset-input" value="0">
+          <button class="btn btn-nudge" data-axis="y" data-dir="1">+</button>
+          <button id="offsetReset" class="btn btn-small">0,0</button>
+        </div>
+        <div class="zoom-info">
+          <span id="zoomLevel">100%</span>
+          <button id="zoomReset" class="btn btn-small">リセット</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInputBefore" accept="image/*" hidden>
+  <input type="file" id="fileInputAfter" accept="image/*" hidden>
+
+  <script src="app.js"></script>
+</body>
+</html>
